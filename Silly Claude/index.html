@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ALF TV</title>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -14,19 +15,76 @@ html, body {
 }
 body {
   font-family: 'Press Start 2P', monospace;
-  background: url('assets/living-room.jpg') no-repeat center top;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #000;
 }
 
-/* ─── TV wrapper: centered in viewport ───────────────────────── */
+/* ─── Room stage: fixed 4000×2000 canvas matching the room photo.
+   Everything inside is placed in photo pixels; fitStage() (see script)
+   scales and positions the whole stage to fill the window. ──────── */
+#stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4000px;
+  height: 2000px;
+  background: url('assets/living-room-clock-blackedout.jpg') no-repeat 0 0;
+  transform-origin: 0 0;
+}
+/* Only while moving between couch and close-up, so window resizes stay instant */
+#stage.gliding { transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  #stage.gliding { transition: none; }
+}
+
+/* ─── Clickable TV cabinet (sits behind the screen and buttons) ─ */
+#tv-cabinet {
+  position: absolute;
+  left: 1404px;
+  top: 254px;
+  width: 1151px;
+  height: 834px;
+  border-radius: 14px;
+  z-index: 4;
+  cursor: zoom-in;
+  transition: box-shadow 0.25s;
+}
+#tv-cabinet:hover {
+  box-shadow: 0 0 45px 6px rgba(255, 196, 92, 0.55),
+              inset 0 0 40px rgba(255, 196, 92, 0.22);
+}
+body.close-up #tv-cabinet { pointer-events: none; box-shadow: none; }
+/* The blank screen zooms in too, but only while the TV is off */
+body:not(.tv-on):not(.close-up) #tv-off-bg { cursor: zoom-in; }
+
+/* ─── Sit closer / Back to couch button ──────────────────────── */
+#view-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 20;
+  padding: 14px 16px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1;
+  color: #ffd83a;
+  background: linear-gradient(#55585a, #2b2d2e 45%, #1b1c1d);
+  border: 1px solid #000;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+#view-toggle:hover  { filter: brightness(1.3); }
+#view-toggle:active { filter: brightness(0.8); }
+#view-toggle:focus-visible { outline: 2px solid #ffd83a; outline-offset: 3px; }
+
+/* ─── TV wrapper: centered in the room photo ─────────────────── */
 #tv-wrapper {
   display: flex;
   flex-direction: row;
   align-items: stretch;
   position: absolute;
   top: 379px;
+  left: 1476.5px;
 }
 
 /* ─── TV container: 800×560, clips overflow ──────────────────── */
@@ -185,9 +243,9 @@ body {
 
 /* ─── Lights-off dark overlay ───────────────────────────────── */
 #room-dark {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  background: url('assets/living-room-dark.png') no-repeat center top;
+  background: url('assets/living-room-dark.png') no-repeat 0 0;
   z-index: 1;
   display: none;
   pointer-events: none;
@@ -196,35 +254,61 @@ body.lights-off #room-dark {
   display: block;
 }
 
-/* ─── Light switch hotspot (invisible, tracks image center) ──── */
+/* ─── Live clock on the shelf ─────────────────────────────────
+   Sits under #room-dark, which has a see-through window over it,
+   so the digits keep glowing when the lights are off. ────────── */
+#room-clock {
+  position: absolute;
+  left: 660px;
+  top: 1270px;
+  width: 130px;
+  height: 80px;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;  /* lets the photo grain show through */
+  filter: blur(0.7px) drop-shadow(0 0 2px rgba(255, 0, 50, 0.75));
+}
+#room-clock path {
+  fill: none;
+  stroke: #e3204a;
+  stroke-width: 3.1;
+  stroke-linecap: round;
+}
+#clock-colon { animation: colon-blink 2s steps(1) infinite; }
+@keyframes colon-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #clock-colon { animation: none; }
+}
+
+/* ─── Light switch hotspot (invisible) ──── */
 #switch-control {
-  position: fixed;
+  position: absolute;
   width: 120px;
   height: 170px;
   top: 978px;
-  left: calc(50% - 1237px);
+  left: 763px;
   cursor: pointer;
   z-index: 10;
 }
 
 /* ─── ALF easter egg hotspot ────────────────────────────────── */
 #alf-control {
-  position: fixed;
+  position: absolute;
   width: 220px;
   height: 200px;
   top: 230px;
-  left: calc(50% + 1015px);
+  left: 3015px;
   cursor: pointer;
   z-index: 10;
 }
 
 /* ─── Sloth statue easter egg hotspot ───────────────────────── */
 #sloth-control {
-  position: fixed;
+  position: absolute;
   width: 220px;
   height: 330px;
   top: 387px;
-  left: calc(50% + 1155px);
+  left: 3155px;
   cursor: pointer;
   z-index: 10;
 }
@@ -263,6 +347,16 @@ body.tv-mode #tv-on-overlay { display: block; }
 </head>
 <body>
 
+<div id="stage">
+
+<!-- Live clock digits. The matrix tilts them to match the angle of the clock face. -->
+<svg id="room-clock" viewBox="660 1270 130 80" aria-hidden="true">
+  <g transform="matrix(1 -0.185 -0.12 1 693.3 1307)">
+    <path id="clock-digits"/>
+    <path id="clock-colon" d="M24 6.5h0.6M24 19h0.6" style="stroke-width: 4.2"/>
+  </g>
+</svg>
+
 <!-- Lights-off dark background overlay -->
 <div id="room-dark"></div>
 
@@ -275,13 +369,16 @@ body.tv-mode #tv-on-overlay { display: block; }
 <!-- Sloth statue easter egg hotspot -->
 <div id="sloth-control" onclick="playSloth()"></div>
 
+<!-- TV cabinet: click to sit closer -->
+<div id="tv-cabinet" onclick="setCloseUp(true)"></div>
+
 <div id="tv-wrapper">
 
   <!-- ── TV Screen ────────────────────────────────────────────── -->
   <div id="tv-container">
 
     <!-- L1: Off-state screen (always on) -->
-    <img id="tv-off-bg" src="assets/tv-frame-off.png" alt="">
+    <img id="tv-off-bg" src="assets/tv-frame-off.png" alt="" onclick="if (!tvOn) setCloseUp(true)">
 
     <!-- L2: Game iframe -->
     <iframe id="game-frame"
@@ -371,7 +468,71 @@ body.tv-mode #tv-on-overlay { display: block; }
 
 </div><!-- /tv-wrapper -->
 
+</div><!-- /stage -->
+
+<button id="view-toggle" type="button" onclick="setCloseUp(!closeUp)">Sit closer</button>
+
 <script>
+// ─── Room zoom ───────────────────────────────────────────────────
+// Each frame is the part of the room photo (in photo pixels) that must stay
+// visible. Smaller = zoomed in more, larger = zoomed out more.
+const ROOM   = { w: 4000, h: 2000 };
+const FRAMES = {
+  couch:   { x: 574,  y: 134, w: 2849, h: 1527 },
+  closeUp: { x: 1349, y: 150, w: 1260, h: 1042 },  // whole TV, 80% of the height
+};
+let closeUp = false;
+
+function fitStage() {
+  const FRAME = closeUp ? FRAMES.closeUp : FRAMES.couch;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  // Fit the whole frame in the window, but never leave the photo short of an edge
+  const scale = Math.max(
+    Math.min(vw / FRAME.w, vh / FRAME.h),
+    vw / ROOM.w,
+    vh / ROOM.h
+  );
+  // Center on the frame, then clamp so the photo always covers the window
+  const clamp = (v, min) => Math.min(0, Math.max(min, v));
+  const x = clamp(vw / 2 - (FRAME.x + FRAME.w / 2) * scale, vw - ROOM.w * scale);
+  const y = clamp(vh / 2 - (FRAME.y + FRAME.h / 2) * scale, vh - ROOM.h * scale);
+  document.getElementById('stage').style.transform =
+    `translate(${x}px, ${y}px) scale(${scale})`;
+}
+window.addEventListener('resize', () => {
+  document.getElementById('stage').classList.remove('gliding');
+  fitStage();
+});
+fitStage();
+
+// ─── Sit closer / Back to couch ──────────────────────────────────
+// Only moves the view, so a running game or video is never interrupted.
+function setCloseUp(on) {
+  if (on === closeUp) return;
+  closeUp = on;
+  document.body.classList.toggle('close-up', on);
+  document.getElementById('view-toggle').textContent = on ? 'Back to couch' : 'Sit closer';
+  document.getElementById('stage').classList.add('gliding');
+  fitStage();
+  // Hand the keyboard back to the game, so Space fires instead of pressing the button
+  if (document.body.classList.contains('game-mode')) {
+    document.getElementById('game-frame').focus({ preventScroll: true });
+  }
+}
+
+function onEscape(e) {
+  if (e.key === 'Escape') setCloseUp(false);
+}
+document.addEventListener('keydown', onEscape);
+// Key presses inside the game stay in its iframe, so listen there too.
+// It reloads on channel changes, hence the load event.
+function listenInGame() {
+  document.getElementById('game-frame').contentWindow.addEventListener('keydown', onEscape);
+}
+document.getElementById('game-frame').addEventListener('load', listenInGame);
+listenInGame();
+
 // ─── YouTube playlists (full embed src URLs from YouTube Share → Embed) ──────
 // To add/replace a video: go to YouTube → Share → Embed → copy the src="..." value
 const PLAYLISTS = {
@@ -452,6 +613,32 @@ function ytURL(embedSrc) {
   const sep = embedSrc.includes('?') ? '&' : '?';
   return embedSrc + sep + 'autoplay=1';
 }
+
+// ─── Live clock on the shelf ─────────────────────────────────────
+// Seven-segment digits, 12-hour time from the visitor's own device.
+const SEGMENTS = {
+  a: 'M{1.8} 0H{11.2}',    b: 'M{13} 1.8V10.7',  c: 'M{13} 14.3V23.2',
+  d: 'M{1.8} 25H{11.2}',   e: 'M{0} 14.3V23.2',  f: 'M{0} 1.8V10.7',
+  g: 'M{1.8} 12.5H{11.2}',
+};
+const DIGITS  = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+const DIGIT_X = [-19, 0, 34.5, 53.5];  // hour tens, hour, minute tens, minute
+
+let clockShown = '';
+function updateClock(now = new Date()) {
+  const hour = String(now.getHours() % 12 || 12).padStart(2, ' ');
+  const time = hour + String(now.getMinutes()).padStart(2, '0');
+  if (time === clockShown) return;
+  clockShown = time;
+  const path = [...time].map((digit, i) => digit === ' ' ? '' :
+    [...DIGITS[digit]].map(seg =>
+      SEGMENTS[seg].replace(/\{([\d.]+)\}/g, (_, x) => DIGIT_X[i] + Number(x))
+    ).join('')
+  ).join('');
+  document.getElementById('clock-digits').setAttribute('d', path);
+}
+updateClock();
+setInterval(() => updateClock(), 1000);
 
 // ─── ALF easter egg ──────────────────────────────────────────────
 const ALF_CLIPS = [
