@@ -56,6 +56,27 @@ body.close-up #tv-cabinet { pointer-events: none; box-shadow: none; }
 /* The blank screen zooms in too, but only while the TV is off */
 body:not(.tv-on):not(.close-up) #tv-off-bg { cursor: zoom-in; }
 
+/* ─── Panel door easter egg: shows/hides the YouTube controls ───
+   Only there while a video channel is on; otherwise a click on the
+   door reaches the cabinet as usual. ─────────────────────────── */
+#panel-door {
+  position: absolute;
+  left: 2353px;
+  top: 992px;
+  width: 118px;
+  height: 69px;
+  border-radius: 2px;
+  z-index: 6;
+  display: none;
+  cursor: pointer;
+}
+body.tv-mode #panel-door { display: block; }
+/* Pressed-in look while the controls are showing */
+body.yt-controls #panel-door {
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.7);
+}
+
 /* ─── Sit closer / Back to couch button ──────────────────────── */
 #view-toggle {
   position: fixed;
@@ -343,6 +364,20 @@ body.tv-mode #yt-mask-top   { display: block; }
 body.tv-mode #yt-mask-logo  { display: block; }
 body.tv-mode #crt-overlay   { display: block; }
 body.tv-mode #tv-on-overlay { display: block; }
+
+/* Controls hidden: ignore the mouse while a video plays, or YouTube brings its
+   controls up on hover. Until it plays it stays clickable, because some
+   browsers block autoplay and need a click to start. */
+body.yt-playing:not(.yt-controls) #yt-frame { pointer-events: none; }
+
+/* YouTube controls revealed: drop the masks, and inset the video so the
+   curved bezel doesn't cover the controls */
+body.yt-controls #yt-mask-top,
+body.yt-controls #yt-mask-logo { display: none; }
+body.yt-controls #yt-frame {
+  border: solid #000;
+  border-width: 14px 30px 26px 24px;
+}
 </style>
 </head>
 <body>
@@ -371,6 +406,9 @@ body.tv-mode #tv-on-overlay { display: block; }
 
 <!-- TV cabinet: click to sit closer -->
 <div id="tv-cabinet" onclick="setCloseUp(true)"></div>
+
+<!-- Panel door easter egg hotspot -->
+<div id="panel-door" onclick="toggleControls()"></div>
 
 <div id="tv-wrapper">
 
@@ -550,9 +588,6 @@ const PLAYLISTS = {
     'https://www.youtube.com/embed/o3QzP0WQY1s',
   ],
   cartoons: [
-    'https://www.youtube.com/embed/ztrf1ou2pD8',
-    'https://www.youtube.com/embed/ly9kAI5BX00',
-    'https://www.youtube.com/embed/gUARKtPDZcg',
     'https://www.youtube.com/embed/WBICUXikKqQ',
     'https://www.youtube.com/embed/PHFuCFqrl9I',
   ],
@@ -561,10 +596,8 @@ const PLAYLISTS = {
     'https://www.youtube.com/embed/Hcx44e2gnfI',
     'https://www.youtube.com/embed/quzy3wgIYQI',
     'https://www.youtube.com/embed/SZ8psP4S6BQ',
-    'https://www.youtube.com/embed/V_riZw23uUk',
   ],
   trashtv: [
-    'https://www.youtube.com/embed/7FLM3r0g4RA',
     'https://www.youtube.com/embed/a8x7PjfhtL4',
     'https://www.youtube.com/embed/5WC14ACwbFg',
     'https://www.youtube.com/embed/PNzkQ9t384U',
@@ -591,7 +624,6 @@ const PLAYLISTS = {
     'https://www.youtube.com/embed/rTCB9dn4kfk',
   ],
   movies: [
-    'https://www.youtube.com/embed/5zpeqni3WrE',
     'https://www.youtube.com/embed/ow1jE09IV3c',
     'https://www.youtube.com/embed/lR3ueMCnZr4',
     'https://www.youtube.com/embed/nIewTXCAqzA',
@@ -608,10 +640,46 @@ function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-// Append autoplay to whatever embed src YouTube gave us
+// Append autoplay to whatever embed src YouTube gave us.
+// controls=0 is dropped so the panel door can reveal controls on every channel;
+// the masks keep them hidden until then.
 function ytURL(embedSrc) {
-  const sep = embedSrc.includes('?') ? '&' : '?';
-  return embedSrc + sep + 'autoplay=1';
+  const src = embedSrc.replace('&controls=0', '');
+  const sep = src.includes('?') ? '&' : '?';
+  return src + sep + 'autoplay=1&enablejsapi=1';
+}
+
+// ─── Is a video playing? ─────────────────────────────────────────
+// The YouTube player reports its state by message once we say we're listening.
+// It may not be ready straight away, so keep asking until it answers.
+const YT_ORIGIN = 'https://www.youtube.com';
+let ytListenTimer = null;
+
+function listenToYouTube() {
+  const frame = document.getElementById('yt-frame');
+  clearInterval(ytListenTimer);
+  document.body.classList.remove('yt-playing');
+  if (!frame.src.startsWith(YT_ORIGIN)) return;
+  ytListenTimer = setInterval(() => {
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt-frame' }), YT_ORIGIN);
+  }, 250);
+}
+document.getElementById('yt-frame').addEventListener('load', listenToYouTube);
+
+window.addEventListener('message', e => {
+  if (e.origin !== YT_ORIGIN || e.source !== document.getElementById('yt-frame').contentWindow) return;
+  clearInterval(ytListenTimer);
+  let state;
+  try { state = JSON.parse(e.data).info.playerState; } catch (err) { return; }
+  // 1 = playing, 3 = buffering (leave as is), anything else = stopped
+  if (state === undefined || state === 3) return;
+  document.body.classList.toggle('yt-playing', state === 1);
+});
+
+// ─── Panel door easter egg ───────────────────────────────────────
+function toggleControls() {
+  playLightSwitch();
+  document.body.classList.toggle('yt-controls');
 }
 
 // ─── Live clock on the shelf ─────────────────────────────────────
@@ -746,7 +814,7 @@ function togglePower() {
   } else {
     doStaticFlash(() => {
       tvOn = false;
-      document.body.classList.remove('tv-on', 'game-mode', 'tv-mode');
+      document.body.classList.remove('tv-on', 'game-mode', 'tv-mode', 'yt-controls');
       document.getElementById('power-img').src = 'assets/button-power-off.png';
       document.getElementById('yt-frame').src = '';
       setActiveBtn(null);
