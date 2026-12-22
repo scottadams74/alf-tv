@@ -618,7 +618,8 @@ function listenInGame() {
 document.getElementById('game-frame').addEventListener('load', listenInGame);
 listenInGame();
 
-// ─── YouTube playlists (full embed src URLs from YouTube Share → Embed) ──────
+// ─── Regular playlists, used outside the Christmas season ────────
+// (full embed src URLs from YouTube Share → Embed) ──────
 // To add/replace a video: go to YouTube → Share → Embed → copy the src="..." value
 const PLAYLISTS = {
   gameshows: [
@@ -680,6 +681,66 @@ const PLAYLISTS = {
     'https://www.youtube.com/embed/DuEzaMzaSHU',
     'https://www.youtube.com/embed/fsY-3sI9mLI',
     'https://www.youtube.com/embed/aphgFPsN5QI',
+  ],
+};
+
+// ─── Christmas playlists ─────────────────────────────────────────
+// Used instead of PLAYLISTS while the Christmas lights are up (isChristmas).
+// ?start=N begins the video N seconds in.
+const XMAS_PLAYLISTS = {
+  gameshows: [
+    'https://www.youtube.com/embed/YyBHTc_ckbs',  // Hollywood Squares, Christmas 1987
+    'https://www.youtube.com/embed/ACHWR-bQGSc',  // Wheel of Fortune, Christmas 1992
+  ],
+  commercials: [
+    'https://www.youtube.com/embed/u_KxHUEmg_E?start=14',  // 1980s Christmas commercials
+    'https://www.youtube.com/embed/taww-dMWKUM',  // 500 80s Christmas commercials
+    'https://www.youtube.com/embed/XRTOzpsMDvQ',  // Berenstain Bears' Christmas Tree
+  ],
+  cartoons: [
+    'https://www.youtube.com/embed/iDYXVPVvcFY',  // The Smurfs' Christmas
+    'https://www.youtube.com/embed/TbL-uxd4ZVw',  // A Garfield Christmas
+    'https://www.youtube.com/embed/DN1bIfwzvLI',  // He-Man & She-Ra Christmas Special
+    'https://www.youtube.com/embed/Tc5HQ-vPbAk',  // Star Wars 1978 Christmas Special
+    'https://www.youtube.com/embed/P3gW3zPEhjY',  // Inspector Gadget Saves Christmas
+    'https://www.youtube.com/embed/MeaOTS5ELw8',  // Berenstain Bears' Christmas Tree (CC)
+    'https://www.youtube.com/embed/Cjit0hlj04s',  // We Wish You a Turtle Christmas
+    'https://www.youtube.com/embed/XRTOzpsMDvQ',  // Berenstain Bears' Christmas Tree
+  ],
+  educational: [
+    'https://www.youtube.com/embed/syIWm0spoR8',  // Mister Rogers: Gift-Giving Time
+  ],
+  trashtv: [
+    'https://www.youtube.com/embed/LNn3D5TWtmk',  // 80s Cartoons vs The Christmas Team
+    'https://www.youtube.com/embed/LNn3D5TWtmk?start=635',  // same, from 10:35
+  ],
+  news: [
+    'https://www.youtube.com/embed/avszZ52lLok',  // abc27: 1980s Christmas stories
+    'https://www.youtube.com/embed/5-pLFlvA7CM',  // New Year's Eve in Times Square, 1980-81
+  ],
+  sports: [
+    'https://www.youtube.com/embed/LNn3D5TWtmk?start=635',  // 80s Cartoons vs The Christmas Team, from 10:35
+    'https://www.youtube.com/embed/y3tYDIzd3vI',  // WWE Prime Time Wrestling, Christmas 1987
+    'https://www.youtube.com/embed/LUs36Hsz_Nw',  // 1980 Lake Placid Winter Olympics
+  ],
+  sitcoms: [
+    'https://www.youtube.com/embed/xOPzM08JBj8',  // Silver Spoons, 1984
+    'https://www.youtube.com/embed/cZOJy59dgR8',  // Happy Days: Fonzie's Christmas
+  ],
+  movies: [
+    'https://www.youtube.com/embed/ojtGHXsTXmU',  // A Muppet Family Christmas
+    'https://www.youtube.com/embed/S8MrPe6i5YU?start=1053',  // Star Wars Holiday Special
+    'https://www.youtube.com/embed/pumoKL8i9mo?start=230',  // The Night They Saved Christmas
+    'https://www.youtube.com/embed/vJWuepmLr8k',  // Santa Claus, 1959
+  ],
+  specials: [
+    'https://www.youtube.com/embed/DuEzaMzaSHU',  // John Denver and the Muppets
+    'https://www.youtube.com/embed/Rzaxs_QD5TU',  // The Carpenters: A Christmas Portrait
+    'https://www.youtube.com/embed/HHFEqsxXIBg',  // Dolly Parton: Christmas at Home
+    'https://www.youtube.com/embed/DBhNobUeShQ',  // ALF's Special Christmas
+    'https://www.youtube.com/embed/pFb2qZfmh4M',  // The Andy Williams Christmas Show
+    'https://www.youtube.com/embed/wvVLGGEg1w4',  // Disneyland Christmas Parade 1980
+    'https://www.youtube.com/embed/QeG4j77uWcE',  // Kids Incorporated: Holiday
   ],
 };
 
@@ -884,7 +945,7 @@ function switchToGame() {
 // ─── Switch to TV channel ─────────────────────────────────────────
 function switchToTV(category, btnEl) {
   if (!tvOn) return;
-  const videoId = pickRandom(PLAYLISTS[category]);
+  const videoId = pickRandom((isChristmas() ? XMAS_PLAYLISTS : PLAYLISTS)[category]);
   playTuning();
   doStaticFlash(() => {
     document.body.classList.remove('game-mode');
