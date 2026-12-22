@@ -275,6 +275,33 @@ body.lights-off #room-dark {
   display: block;
 }
 
+/* ─── Christmas lights ────────────────────────────────────────
+   Shown when <body> has the "xmas" class (see script); the images
+   aren't downloaded otherwise. The wires sit under #room-dark, the lit
+   bulbs and their glow above it, so they stay bright in the dark. ── */
+#xmas-wires, .xmas-twinkle {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+body.xmas #xmas-wires, body.xmas .xmas-twinkle { display: block; }
+body.xmas #xmas-wires { background: url('assets/living-room-xmas-lights.png') no-repeat 0 0; }
+.xmas-twinkle {
+  z-index: 2;
+  animation: xmas-twinkle 4.5s ease-in-out infinite;
+}
+body.xmas .xmas-twinkle:nth-of-type(1) { background: url('assets/xmas-twinkle-1.webp') no-repeat 0 0; }
+body.xmas .xmas-twinkle:nth-of-type(2) { background: url('assets/xmas-twinkle-2.webp') no-repeat 0 0; animation-delay: -1.5s; }
+body.xmas .xmas-twinkle:nth-of-type(3) { background: url('assets/xmas-twinkle-3.webp') no-repeat 0 0; animation-delay: -3s; }
+@keyframes xmas-twinkle {
+  0%, 55%, 100% { opacity: 1; }
+  78%           { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-twinkle { animation: none; }
+}
+
 /* ─── Live clock on the shelf ─────────────────────────────────
    Sits under #room-dark, which has a see-through window over it,
    so the digits keep glowing when the lights are off. ────────── */
@@ -392,8 +419,18 @@ body.yt-controls #yt-frame {
   </g>
 </svg>
 
+<!-- Christmas light strings (December only) -->
+<div id="xmas-wires"></div>
+
 <!-- Lights-off dark background overlay -->
 <div id="room-dark"></div>
+
+<!-- Lit Christmas bulbs, in three groups that twinkle in turn -->
+<div id="xmas-lights">
+  <div class="xmas-twinkle"></div>
+  <div class="xmas-twinkle"></div>
+  <div class="xmas-twinkle"></div>
+</div>
 
 <!-- Light switch easter egg hotspot (invisible clickable area) -->
 <div id="switch-control" onclick="toggleLights()"></div>
@@ -511,6 +548,16 @@ body.yt-controls #yt-frame {
 <button id="view-toggle" type="button" onclick="setCloseUp(!closeUp)">Sit closer</button>
 
 <script>
+// ─── Christmas season ────────────────────────────────────────────
+// On by itself December 1 to January 1, by the visitor's own clock.
+// Add ?xmas=1 (or ?xmas=0) to the address to preview it on (or off).
+function isChristmas(now = new Date()) {
+  const preview = new URLSearchParams(location.search).get('xmas');
+  if (preview !== null) return preview !== '0';
+  return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() === 1);
+}
+document.body.classList.toggle('xmas', isChristmas());
+
 // ─── Room zoom ───────────────────────────────────────────────────
 // Each frame is the part of the room photo (in photo pixels) that must stay
 // visible. Smaller = zoomed in more, larger = zoomed out more.
