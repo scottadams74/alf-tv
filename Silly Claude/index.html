@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ALF TV</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Patrick+Hand&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -21,6 +21,12 @@ body {
 /* ─── Room stage: fixed 4000×2000 canvas matching the room photo.
    Everything inside is placed in photo pixels; fitStage() (see script)
    scales and positions the whole stage to fill the window. ──────── */
+#window {
+  /* Clips the stage; without it phones size the page to the full 4000px room */
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
 #stage {
   position: absolute;
   top: 0;
@@ -78,11 +84,15 @@ body.yt-controls #panel-door {
 }
 
 /* ─── Sit closer / Back to couch button ──────────────────────── */
-#view-toggle {
+#view-controls {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 20;
+  display: flex;
+  gap: 10px;
+}
+#view-controls button {
   padding: 14px 16px;
   font-family: inherit;
   font-size: 11px;
@@ -94,9 +104,110 @@ body.yt-controls #panel-door {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px rgba(0, 0, 0, 0.6);
   cursor: pointer;
 }
-#view-toggle:hover  { filter: brightness(1.3); }
-#view-toggle:active { filter: brightness(0.8); }
-#view-toggle:focus-visible { outline: 2px solid #ffd83a; outline-offset: 3px; }
+#view-controls button:hover  { filter: brightness(1.3); }
+#view-controls button:active { filter: brightness(0.8); }
+#view-controls button:focus-visible { outline: 2px solid #ffd83a; outline-offset: 3px; }
+body.xmas #view-controls #rules-toggle {
+  color: #fff6e0;
+  background: linear-gradient(#d8352f, #a81519 45%, #84090f);
+}
+@media (max-width: 420px) {
+  #view-controls { right: 12px; bottom: 12px; gap: 8px; }
+  #view-controls button { padding: 12px 10px; font-size: 9px; }
+}
+
+/* ─── House Rules card ────────────────────────────────────────
+   Slides in below the TV: --tv-bottom is set by fitStage(). On screens
+   with little room there it overlaps the TV instead, and scrolls. ── */
+#rules {
+  --trim: #4a2f1c;
+  --ink: #2f2a24;
+  --accent: #7a3b16;
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  z-index: 19;
+  width: min(1300px, 100vw - 24px);
+  max-height: max(100vh - var(--tv-bottom, 50vh) - 72px - 26px, 250px);
+  display: flex;
+  padding: 9px;
+  border-radius: 14px;
+  background: var(--trim);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+  font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+  color: var(--ink);
+  transform: translate(-50%, calc(100% + 100px));
+  visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.3, 1.2, 0.5, 1), visibility 0s 0.6s;
+}
+body.rules-open #rules {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+/* Christmas dress: candy-cane trim and a string of bulbs along the top */
+body.xmas #rules {
+  --trim: repeating-linear-gradient(-45deg, #c4161c 0 14px, #fffaf0 14px 28px);
+  --accent: #b3141a;
+}
+body.xmas #rules::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 6px;
+  right: 6px;
+  top: -9px;
+  height: 35px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='40'%3E%3Cpath d='M0 5Q25 17 50 5T100 5Q125 17 150 5T200 5' fill='none' stroke='%23224a2c' stroke-width='2.5'/%3E%3Cg stroke='%23224a2c' stroke-width='5'%3E%3Cpath d='M25 9v6M75 1v8M125 9v6M175 1v8'/%3E%3C/g%3E%3Cpath d='M25 14c6 5 5 11 0 17c-5-6-6-12 0-17' fill='%23ff3b30'/%3E%3Cpath d='M75 8c6 5 5 11 0 17c-5-6-6-12 0-17' fill='%2325c23a'/%3E%3Cpath d='M125 14c6 5 5 11 0 17c-5-6-6-12 0-17' fill='%23ffa51f'/%3E%3Cpath d='M175 8c6 5 5 11 0 17c-5-6-6-12 0-17' fill='%232f7bff'/%3E%3C/svg%3E") round no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 90, 0.8));
+}
+#rules-paper {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 24px 16px;
+  border-radius: 7px;
+  background: #fff6e0;
+}
+body.xmas #rules-paper { padding-top: 24px; }
+#rules h2 {
+  margin-bottom: 8px;
+  font-family: 'Mountains of Christmas', 'Patrick Hand', cursive;
+  font-size: 32px;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent);
+}
+#rules h2 svg { width: 38px; height: 24px; margin: 0 10px; vertical-align: -1px; display: none; }
+body.xmas #rules h2 svg { display: inline; }
+#rules ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 24px;
+  list-style: none;
+}
+#rules li { font-size: 16px; line-height: 1.2; }
+#rules li b { display: block; font-size: 18px; color: var(--accent); }
+body.xmas #rules li:nth-child(even) b { color: #17632d; }
+#rules-close {
+  position: absolute;
+  z-index: 2;
+  top: 34px;
+  right: 22px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  font: 26px/1 'Patrick Hand', cursive;
+  color: #fff6e0;
+  background: #17632d;
+  cursor: pointer;
+}
+#rules-close:hover { filter: brightness(1.25); }
+#rules-close:focus-visible, #rules-paper:focus-visible { outline: 3px solid #17632d; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  #rules { transition: none; }
+}
 
 /* ─── TV wrapper: centered in the room photo ─────────────────── */
 #tv-wrapper {
@@ -409,6 +520,7 @@ body.yt-controls #yt-frame {
 </head>
 <body>
 
+<div id="window">
 <div id="stage">
 
 <!-- Live clock digits. The matrix tilts them to match the angle of the clock face. -->
@@ -544,8 +656,32 @@ body.yt-controls #yt-frame {
 </div><!-- /tv-wrapper -->
 
 </div><!-- /stage -->
+</div><!-- /window -->
 
-<button id="view-toggle" type="button" onclick="setCloseUp(!closeUp)">Sit closer</button>
+<!-- House Rules card -->
+<section id="rules" aria-labelledby="rules-title">
+  <div id="rules-paper" tabindex="-1">
+    <h2 id="rules-title"><svg viewBox="0 0 38 24" aria-hidden="true"><path d="M19 15Q15 13 14 9Q11 10 9 6Q6 8 1 5Q2 10 5 12Q4 15 7 17Q12 19 19 15M19 15Q23 13 24 9Q27 10 29 6Q32 8 37 5Q36 10 33 12Q34 15 31 17Q26 19 19 15" fill="#17632d"/><g fill="#c4161c"><circle cx="15.5" cy="17" r="3.4"/><circle cx="22.5" cy="17" r="3.4"/><circle cx="19" cy="12.5" r="3.4"/></g></svg>House Rules<svg viewBox="0 0 38 24" aria-hidden="true"><path d="M19 15Q15 13 14 9Q11 10 9 6Q6 8 1 5Q2 10 5 12Q4 15 7 17Q12 19 19 15M19 15Q23 13 24 9Q27 10 29 6Q32 8 37 5Q36 10 33 12Q34 15 31 17Q26 19 19 15" fill="#17632d"/><g fill="#c4161c"><circle cx="15.5" cy="17" r="3.4"/><circle cx="22.5" cy="17" r="3.4"/><circle cx="19" cy="12.5" r="3.4"/></g></svg></h2>
+    <ul>
+      <li><b>Turn on the TV</b> Press Power on the TV. It starts on the Atari.</li>
+      <li><b>Change the channel</b> Click any channel button. Click the same one again for a different video.</li>
+      <li><b>Play ALF vs Space Cats</b> Press Atari, then Space. Arrow keys move, Space shoots, P pauses.</li>
+      <li><b>Sit closer</b> Click the TV cabinet or Sit closer. Esc puts you back on the couch.</li>
+      <li><b>Turn off the lights</b> Click the light switch on the wall, next to the lamp.</li>
+      <li><b>Check on the cat</b> With the lights off, look at the cat's eyes.</li>
+      <li><b>Find ALF</b> He's outside the window, behind the cat. Click him to hear him talk.</li>
+      <li><b>Say hi to Sloth</b> Click the statue on the windowsill, in front of ALF.</li>
+      <li><b>Get the video controls</b> During a video, click the small door at the TV's bottom right. Click again to hide.</li>
+      <li><b>Mind the time</b> The clock on the shelf is real. No TV past bedtime.</li>
+    </ul>
+  </div>
+  <button id="rules-close" type="button" aria-label="Close House Rules" onclick="setRules(false)">&times;</button>
+</section>
+
+<div id="view-controls">
+  <button id="rules-toggle" type="button" aria-expanded="false" aria-controls="rules" onclick="setRules(!rulesOpen)">House Rules</button>
+  <button id="view-toggle" type="button" onclick="setCloseUp(!closeUp)">Sit closer</button>
+</div>
 
 <script>
 // ─── Christmas season ────────────────────────────────────────────
@@ -565,13 +701,16 @@ const ROOM   = { w: 4000, h: 2000 };
 const FRAMES = {
   couch:   { x: 574,  y: 134, w: 2849, h: 1527 },
   closeUp: { x: 1349, y: 150, w: 1260, h: 1042 },  // whole TV, 80% of the height
+  rules:   { x: 574,  y: 250, w: 2849, h: 1527 },  // couch, tilted down to make room below the TV
 };
+const TV_BOTTOM = 1088;
 let closeUp = false;
+let rulesOpen = false;
 
 function fitStage() {
-  const FRAME = closeUp ? FRAMES.closeUp : FRAMES.couch;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const FRAME = closeUp ? FRAMES.closeUp : rulesOpen ? FRAMES.rules : FRAMES.couch;
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
   // Fit the whole frame in the window, but never leave the photo short of an edge
   const scale = Math.max(
     Math.min(vw / FRAME.w, vh / FRAME.h),
@@ -584,6 +723,7 @@ function fitStage() {
   const y = clamp(vh / 2 - (FRAME.y + FRAME.h / 2) * scale, vh - ROOM.h * scale);
   document.getElementById('stage').style.transform =
     `translate(${x}px, ${y}px) scale(${scale})`;
+  document.getElementById('rules').style.setProperty('--tv-bottom', `${y + TV_BOTTOM * scale}px`);
 }
 window.addEventListener('resize', () => {
   document.getElementById('stage').classList.remove('gliding');
@@ -595,19 +735,42 @@ fitStage();
 // Only moves the view, so a running game or video is never interrupted.
 function setCloseUp(on) {
   if (on === closeUp) return;
+  if (on) setRules(false);
   closeUp = on;
   document.body.classList.toggle('close-up', on);
   document.getElementById('view-toggle').textContent = on ? 'Back to couch' : 'Sit closer';
   document.getElementById('stage').classList.add('gliding');
   fitStage();
-  // Hand the keyboard back to the game, so Space fires instead of pressing the button
+  focusGame();
+}
+
+// Hand the keyboard back to the game, so Space fires instead of pressing the button
+function focusGame() {
   if (document.body.classList.contains('game-mode')) {
     document.getElementById('game-frame').focus({ preventScroll: true });
   }
 }
 
+// ─── House Rules card ────────────────────────────────────────────
+// Opens below the TV, so it goes back to the couch first. The room stays
+// clickable while it's open, so people can try things as they read.
+function setRules(on) {
+  if (on === rulesOpen) return;
+  if (on) setCloseUp(false);
+  rulesOpen = on;
+  document.body.classList.toggle('rules-open', on);
+  document.getElementById('rules-toggle').setAttribute('aria-expanded', on);
+  document.getElementById('stage').classList.add('gliding');
+  fitStage();
+  if (on) document.getElementById('rules-paper').focus({ preventScroll: true });
+  else if (document.body.classList.contains('game-mode')) focusGame();
+  else document.getElementById('rules-toggle').focus({ preventScroll: true });
+}
+
 function onEscape(e) {
-  if (e.key === 'Escape') setCloseUp(false);
+  if (e.key !== 'Escape') return;
+  if (rulesOpen) setRules(false);
+  else setCloseUp(false);
 }
 document.addEventListener('keydown', onEscape);
 // Key presses inside the game stay in its iframe, so listen there too.
@@ -903,6 +1066,7 @@ function doStaticFlash(callback) {
 
 // ─── State ───────────────────────────────────────────────────────
 let tvOn = false;
+let nowPlaying = null;
 
 function setActiveBtn(btnEl) {
   document.querySelectorAll('.tv-btn').forEach(b => b.classList.remove('active'));
@@ -945,7 +1109,11 @@ function switchToGame() {
 // ─── Switch to TV channel ─────────────────────────────────────────
 function switchToTV(category, btnEl) {
   if (!tvOn) return;
-  const videoId = pickRandom((isChristmas() ? XMAS_PLAYLISTS : PLAYLISTS)[category]);
+  // Skip the video that's on now, so clicking the same channel again changes it
+  const videos = (isChristmas() ? XMAS_PLAYLISTS : PLAYLISTS)[category];
+  const others = videos.filter(v => v !== nowPlaying);
+  const videoId = pickRandom(others.length ? others : videos);
+  nowPlaying = videoId;
   playTuning();
   doStaticFlash(() => {
     document.body.classList.remove('game-mode');
