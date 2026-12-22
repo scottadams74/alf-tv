@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>ALF TV</title>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Patrick+Hand&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Patrick+Hand&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -113,7 +113,154 @@ body.xmas #view-controls #rules-toggle {
 }
 @media (max-width: 420px) {
   #view-controls { right: 12px; bottom: 12px; gap: 8px; }
-  #view-controls button { padding: 12px 10px; font-size: 9px; }
+  #view-controls button { padding: 12px 8px; font-size: 8px; }
+}
+
+#view-controls #guide-toggle { background: linear-gradient(#3b4fd8, #1c2a9e 45%, #121b70); }
+
+/* ─── TV Guide ────────────────────────────────────────────────
+   An 80s cable listings channel. Widths are to scale: --hour is how wide
+   one hour is, and each show sets --hours. ──────────────────── */
+#guide {
+  --hour: 460px;
+  --label: 150px;
+  --line: #05063a;
+  width: min(1240px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  border: none;
+  background: none;
+  overflow: visible;
+  font-family: 'VT323', monospace;
+  color: #fff;
+}
+#guide::backdrop { background: rgba(0, 0, 0, 0.55); }
+#guide-box {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  border: 4px solid #b9bcc9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d1066;
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.8);
+}
+#guide header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 10px 16px;
+}
+#guide h2 {
+  font: 20px/1 'Press Start 2P', monospace;
+  color: #ffe14a;
+  text-shadow: 3px 3px 0 #000;
+}
+#guide-close {
+  width: 36px;
+  height: 36px;
+  border: 2px outset #d8dae6;
+  font: 30px/0.8 'VT323', monospace;
+  color: #111;
+  background: #b9bcc9;
+  cursor: pointer;
+}
+#guide-grid {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--line);
+}
+.guide-row {
+  display: flex;
+  width: calc(var(--label) + var(--total-hours) * var(--hour));
+  height: 58px;
+  border-top: 2px solid var(--line);
+}
+.guide-channel {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: var(--label);
+  padding: 0 10px;
+  border-right: 2px solid var(--line);
+  font-size: 23px;
+  line-height: 0.9;
+  color: #ffe14a;
+  background: #2b2f86;
+}
+.guide-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 30px;
+  background: #5b607c;
+}
+.guide-ruler .guide-channel { color: #fff; background: #5b607c; }
+.guide-tick {
+  flex: none;
+  width: calc(var(--hour) / 2);
+  padding: 3px 8px;
+  border-left: 2px solid #fff;
+  font-size: 20px;
+  line-height: 1.1;
+}
+.guide-track {
+  display: flex;
+  width: calc(var(--total-hours) * var(--hour));
+  overflow: clip;
+}
+.guide-show {
+  flex: none;
+  width: calc(var(--hours) * var(--hour));
+  padding: 0 8px;
+  border: 2px solid;
+  border-color: #6f7be6 #10144f #10144f #6f7be6;
+  overflow: clip;
+  font: inherit;
+  text-align: left;
+  color: #fff;
+  background: #2734a8;
+  cursor: pointer;
+}
+.guide-row:nth-child(odd) .guide-show { background: #1c2688; }
+.guide-show:hover, .guide-row .guide-show:focus-visible { background: #8d1f6e; outline: none; }
+.guide-row .guide-show.now { color: #111; background: #ffe14a; }
+/* The title stays in view while a long show scrolls past */
+.guide-text {
+  position: sticky;
+  left: calc(var(--label) + 10px);
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 420px);
+  line-height: 0.85;
+}
+.guide-text b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: normal;
+  font-size: 20px;
+}
+.guide-text i { font-style: normal; font-size: 17px; color: #8fe8ff; }
+.guide-show.now i { color: #3a2f00; }
+.guide-empty { align-self: center; padding-left: 12px; font-size: 20px; color: #b9c0ff; }
+#guide-info {
+  min-height: 38px;
+  padding: 8px 16px;
+  font-size: 22px;
+  line-height: 1;
+  background: #5b1147;
+}
+@media (max-width: 700px) {
+  #guide { --hour: 330px; --label: 92px; }
+  #guide h2 { font-size: 15px; }
+  .guide-channel { padding: 0 6px; font-size: 18px; }
+  #guide-info { font-size: 19px; }
 }
 
 /* ─── House Rules card ────────────────────────────────────────
@@ -611,43 +758,43 @@ body.yt-controls #yt-frame {
       <img src="assets/button-atari.png" alt="Atari Game">
     </button>
 
-    <button class="tv-btn" id="btn-gameshows" onclick="switchToTV('gameshows', this)">
+    <button class="tv-btn" id="btn-gameshows" onclick="switchToTV('gameshows')">
       <img src="assets/button-Gameshows.png" alt="Game Shows">
     </button>
 
-    <button class="tv-btn" id="btn-commercials" onclick="switchToTV('commercials', this)">
+    <button class="tv-btn" id="btn-commercials" onclick="switchToTV('commercials')">
       <img src="assets/button-commercials.png" alt="Commercials">
     </button>
 
-    <button class="tv-btn" id="btn-cartoons" onclick="switchToTV('cartoons', this)">
+    <button class="tv-btn" id="btn-cartoons" onclick="switchToTV('cartoons')">
       <img src="assets/button-cartoons.png" alt="Cartoons">
     </button>
 
-    <button class="tv-btn" id="btn-educational" onclick="switchToTV('educational', this)">
+    <button class="tv-btn" id="btn-educational" onclick="switchToTV('educational')">
       <img src="assets/button-educational.png" alt="Educational">
     </button>
 
-    <button class="tv-btn" id="btn-trashtv" onclick="switchToTV('trashtv', this)">
+    <button class="tv-btn" id="btn-trashtv" onclick="switchToTV('trashtv')">
       <img src="assets/button-trashtv.png" alt="Trash TV">
     </button>
 
-    <button class="tv-btn" id="btn-news" onclick="switchToTV('news', this)">
+    <button class="tv-btn" id="btn-news" onclick="switchToTV('news')">
       <img src="assets/button-news.png" alt="News">
     </button>
 
-    <button class="tv-btn" id="btn-sports" onclick="switchToTV('sports', this)">
+    <button class="tv-btn" id="btn-sports" onclick="switchToTV('sports')">
       <img src="assets/button-sports.png" alt="Sports">
     </button>
 
-    <button class="tv-btn" id="btn-sitcoms" onclick="switchToTV('sitcoms', this)">
+    <button class="tv-btn" id="btn-sitcoms" onclick="switchToTV('sitcoms')">
       <img src="assets/button-sitcom.png" alt="Sit Coms">
     </button>
 
-    <button class="tv-btn" id="btn-movies" onclick="switchToTV('movies', this)">
+    <button class="tv-btn" id="btn-movies" onclick="switchToTV('movies')">
       <img src="assets/button-movies.png" alt="Movies">
     </button>
 
-    <button class="tv-btn" id="btn-specials" onclick="switchToTV('specials', this)">
+    <button class="tv-btn" id="btn-specials" onclick="switchToTV('specials')">
       <img src="assets/button-specials.png" alt="Specials">
     </button>
 
@@ -663,8 +810,8 @@ body.yt-controls #yt-frame {
   <div id="rules-paper" tabindex="-1">
     <h2 id="rules-title"><svg viewBox="0 0 38 24" aria-hidden="true"><path d="M19 15Q15 13 14 9Q11 10 9 6Q6 8 1 5Q2 10 5 12Q4 15 7 17Q12 19 19 15M19 15Q23 13 24 9Q27 10 29 6Q32 8 37 5Q36 10 33 12Q34 15 31 17Q26 19 19 15" fill="#17632d"/><g fill="#c4161c"><circle cx="15.5" cy="17" r="3.4"/><circle cx="22.5" cy="17" r="3.4"/><circle cx="19" cy="12.5" r="3.4"/></g></svg>House Rules<svg viewBox="0 0 38 24" aria-hidden="true"><path d="M19 15Q15 13 14 9Q11 10 9 6Q6 8 1 5Q2 10 5 12Q4 15 7 17Q12 19 19 15M19 15Q23 13 24 9Q27 10 29 6Q32 8 37 5Q36 10 33 12Q34 15 31 17Q26 19 19 15" fill="#17632d"/><g fill="#c4161c"><circle cx="15.5" cy="17" r="3.4"/><circle cx="22.5" cy="17" r="3.4"/><circle cx="19" cy="12.5" r="3.4"/></g></svg></h2>
     <ul>
-      <li><b>Turn on the TV</b> Press Power on the TV. It starts on the Atari.</li>
-      <li><b>Change the channel</b> Click any channel button. Click the same one again for a different video.</li>
+      <li><b>Watch TV</b> Press Power, then any channel button. Click it again for a different video.</li>
+      <li><b>Pick a show</b> Click TV Guide, then choose anything on it.</li>
       <li><b>Play ALF vs Space Cats</b> Press Atari, then Space. Arrow keys move, Space shoots, P pauses.</li>
       <li><b>Sit closer</b> Click the TV cabinet or Sit closer. Esc puts you back on the couch.</li>
       <li><b>Turn off the lights</b> Click the light switch on the wall, next to the lamp.</li>
@@ -678,7 +825,20 @@ body.yt-controls #yt-frame {
   <button id="rules-close" type="button" aria-label="Close House Rules" onclick="setRules(false)">&times;</button>
 </section>
 
+<!-- TV Guide -->
+<dialog id="guide" aria-labelledby="guide-title">
+  <div id="guide-box">
+    <header>
+      <h2 id="guide-title">TV Guide</h2>
+      <button id="guide-close" type="button" aria-label="Close TV Guide" onclick="guide.close()">&times;</button>
+    </header>
+    <div id="guide-grid"></div>
+    <p id="guide-info"></p>
+  </div>
+</dialog>
+
 <div id="view-controls">
+  <button id="guide-toggle" type="button" aria-haspopup="dialog" onclick="openGuide()">TV Guide</button>
   <button id="rules-toggle" type="button" aria-expanded="false" aria-controls="rules" onclick="setRules(!rulesOpen)">House Rules</button>
   <button id="view-toggle" type="button" onclick="setCloseUp(!closeUp)">Sit closer</button>
 </div>
@@ -768,7 +928,7 @@ function setRules(on) {
 }
 
 function onEscape(e) {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || guide.open) return;  // the guide closes itself
   if (rulesOpen) setRules(false);
   else setCloseUp(false);
 }
@@ -864,10 +1024,8 @@ const XMAS_PLAYLISTS = {
     'https://www.youtube.com/embed/iDYXVPVvcFY',  // The Smurfs' Christmas
     'https://www.youtube.com/embed/TbL-uxd4ZVw',  // A Garfield Christmas
     'https://www.youtube.com/embed/DN1bIfwzvLI',  // He-Man & She-Ra Christmas Special
-    'https://www.youtube.com/embed/Tc5HQ-vPbAk',  // Star Wars 1978 Christmas Special
     'https://www.youtube.com/embed/P3gW3zPEhjY',  // Inspector Gadget Saves Christmas
     'https://www.youtube.com/embed/MeaOTS5ELw8',  // Berenstain Bears' Christmas Tree (CC)
-    'https://www.youtube.com/embed/Cjit0hlj04s',  // We Wish You a Turtle Christmas
     'https://www.youtube.com/embed/XRTOzpsMDvQ',  // Berenstain Bears' Christmas Tree
   ],
   educational: [
@@ -878,7 +1036,6 @@ const XMAS_PLAYLISTS = {
     'https://www.youtube.com/embed/LNn3D5TWtmk?start=635',  // same, from 10:35
   ],
   news: [
-    'https://www.youtube.com/embed/avszZ52lLok',  // abc27: 1980s Christmas stories
     'https://www.youtube.com/embed/5-pLFlvA7CM',  // New Year's Eve in Times Square, 1980-81
   ],
   sports: [
@@ -888,7 +1045,6 @@ const XMAS_PLAYLISTS = {
   ],
   sitcoms: [
     'https://www.youtube.com/embed/xOPzM08JBj8',  // Silver Spoons, 1984
-    'https://www.youtube.com/embed/cZOJy59dgR8',  // Happy Days: Fonzie's Christmas
   ],
   movies: [
     'https://www.youtube.com/embed/ojtGHXsTXmU',  // A Muppet Family Christmas
@@ -898,6 +1054,8 @@ const XMAS_PLAYLISTS = {
     'https://www.youtube.com/embed/wDtWeK3mywg',  // A Christmas Carol, 1984
     'https://www.youtube.com/embed/Zj2808PRxFw',  // A Charlie Brown Christmas, 1965
     'https://www.youtube.com/embed/-yaHbFMS_Us',  // Christmas Mountain, 1981
+    'https://www.youtube.com/embed/m7TfY7aK9R4',  // Mr. Krueger's Christmas, 1980
+    'https://www.youtube.com/embed/KxtSX1lg8rE',  // Star Wars Holiday Special, no commercials
   ],
   specials: [
     'https://www.youtube.com/embed/DuEzaMzaSHU',  // John Denver and the Muppets
@@ -906,9 +1064,161 @@ const XMAS_PLAYLISTS = {
     'https://www.youtube.com/embed/DBhNobUeShQ',  // ALF's Special Christmas
     'https://www.youtube.com/embed/pFb2qZfmh4M',  // The Andy Williams Christmas Show
     'https://www.youtube.com/embed/wvVLGGEg1w4',  // Disneyland Christmas Parade 1980
-    'https://www.youtube.com/embed/QeG4j77uWcE',  // Kids Incorporated: Holiday
   ],
 };
+
+// ─── TV Guide listings ───────────────────────────────────────────
+// Length in seconds and title, by YouTube video ID. A video needs a line here
+// to show up in the guide; its channel button plays it either way.
+const LISTINGS = {
+  '5tQSoVuP21w': [1887, "ALF on Hollywood Squares"],
+  'NXwN7LuXWTw': [2495, "The Price Is Right (1980)"],
+  'YpJM1d1RptA': [1645, "Let's Make a Deal (1973)"],
+  'JvIjo8L6y5I': [3615, "80s Toy Commercials"],
+  'WVNqmxS6IiE': [3713, "Awesome 80s and 90s Commercials"],
+  'V_uBh8dKo4M': [5332, "80s Department Store Commercials"],
+  'o3QzP0WQY1s': [1564, "70s Christmas Commercials"],
+  'WBICUXikKqQ': [2365, "The Muppet Show: Swedish Chef"],
+  'aF8BbfHDyf0': [1737, "The Electric Company"],
+  'PNzkQ9t384U': [2662, "American Gladiators"],
+  'HtI8kxSheEU': [1728, "Bones Brigade Video Show (1984)"],
+  'mB-vckMX4Hg': [990, "News Reports of the 80s and 90s"],
+  '3F5f8gCyIvk': [1249, "1980 Atlanta 500"],
+  'FxwYcRs4j8Y': [3584, "1980 Miller High Life Open"],
+  'rTCB9dn4kfk': [2296, "Family Matters: Steve & Carl"],
+  'puNYutux1FY': [7002, "Disneyland's 30th Anniversary (1985)"],
+  'fsY-3sI9mLI': [2996, "David Copperfield: Statue of Liberty (1983)"],
+  'aphgFPsN5QI': [10323, "Macy's Thanksgiving Day Parade (1984)"],
+  // Christmas
+  'YyBHTc_ckbs': [1513, "Hollywood Squares Christmas (1987)"],
+  'ACHWR-bQGSc': [1305, "Wheel of Fortune Christmas (1992)"],
+  'u_KxHUEmg_E': [2549, "1980s Christmas Commercials"],
+  'taww-dMWKUM': [13684, "500 Iconic 80s Christmas Commercials"],
+  'XRTOzpsMDvQ': [1461, "Berenstain Bears' Christmas Tree (1979)"],
+  'iDYXVPVvcFY': [1386, "The Smurfs' Christmas"],
+  'TbL-uxd4ZVw': [1415, "A Garfield Christmas"],
+  'DN1bIfwzvLI': [2747, "He-Man & She-Ra: A Christmas Special (1985)"],
+  'P3gW3zPEhjY': [1384, "Inspector Gadget Saves Christmas"],
+  'MeaOTS5ELw8': [1491, "Berenstain Bears' Christmas Tree (CC)"],
+  'syIWm0spoR8': [940, "Mister Rogers: Gift-Giving Time"],
+  'LNn3D5TWtmk': [1789, "80s Cartoons vs. The Christmas Team"],
+  '5-pLFlvA7CM': [942, "New Year's Eve in Times Square (1980)"],
+  'y3tYDIzd3vI': [1255, "WWE Prime Time Wrestling: Christmas 1987"],
+  'LUs36Hsz_Nw': [5713, "1980 Lake Placid Winter Olympics"],
+  'xOPzM08JBj8': [1326, "Silver Spoons: Twas the Night Before Christmas"],
+  'ojtGHXsTXmU': [2850, "A Muppet Family Christmas (1987)"],
+  'S8MrPe6i5YU': [7014, "Star Wars Holiday Special, with commercials"],
+  'pumoKL8i9mo': [5634, "The Night They Saved Christmas"],
+  'vJWuepmLr8k': [5690, "Santa Claus (1959)"],
+  'wDtWeK3mywg': [6055, "A Christmas Carol (1984)"],
+  'Zj2808PRxFw': [1540, "A Charlie Brown Christmas (1965)"],
+  '-yaHbFMS_Us': [5441, "Christmas Mountain (1981)"],
+  'm7TfY7aK9R4': [1533, "Mr. Krueger's Christmas (1980)"],
+  'KxtSX1lg8rE': [5847, "Star Wars Holiday Special (1978)"],
+  'DuEzaMzaSHU': [2992, "John Denver and the Muppets (1979)"],
+  'Rzaxs_QD5TU': [2991, "The Carpenters: A Christmas Portrait (1978)"],
+  'HHFEqsxXIBg': [2852, "Dolly Parton: Christmas at Home (1990)"],
+  'DBhNobUeShQ': [2856, "ALF's Special Christmas"],
+  'pFb2qZfmh4M': [2623, "The Andy Williams Christmas Show (1966)"],
+  'wvVLGGEg1w4': [2606, "Disneyland Christmas Parade (1980)"],
+};
+const GUIDE_MIN_SECONDS = 15 * 60;  // anything shorter is too thin to read
+const CHANNEL_NAMES = {
+  gameshows: 'Game Shows', commercials: 'Commercials', cartoons: 'Cartoons',
+  educational: 'Educational', trashtv: 'Trash TV', news: 'News', sports: 'Sports',
+  sitcoms: 'Sit Coms', movies: 'Movies', specials: 'Specials',
+};
+
+const videoKey = src => src.split('/embed/')[1].slice(0, 11);
+const playlists = () => isChristmas() ? XMAS_PLAYLISTS : PLAYLISTS;
+
+function formatLength(seconds) {
+  const min = Math.round(seconds / 60);
+  const h = Math.floor(min / 60), m = min % 60;
+  return [h && `${h} hr`, m && `${m} min`].filter(Boolean).join(' ');
+}
+
+// Each channel's shows, once each
+function guideShows(channel) {
+  const seen = new Set();
+  return playlists()[channel].flatMap(src => {
+    const [seconds, title] = LISTINGS[videoKey(src)] || [0];
+    if (seconds < GUIDE_MIN_SECONDS || seen.has(videoKey(src))) return [];
+    seen.add(videoKey(src));
+    return [{ src, seconds, title }];
+  });
+}
+
+function buildGuide() {
+  const channels = Object.keys(CHANNEL_NAMES).map(id => ({ id, shows: guideShows(id) }));
+  const total = shows => shows.reduce((sum, s) => sum + s.seconds, 0);
+  // Wide enough for the longest channel; the others repeat to fill the row
+  const hours = Math.ceil(Math.max(...channels.map(c => total(c.shows))) / 3600);
+  const make = (tag, className, text = '') =>
+    Object.assign(document.createElement(tag), { className, textContent: text });
+
+  const ruler = make('div', 'guide-row guide-ruler');
+  ruler.append(make('div', 'guide-channel', 'Length'));
+  for (let half = 0; half < hours * 2; half++) {
+    ruler.append(make('div', 'guide-tick', half ? formatLength(half * 1800) : 'Start'));
+  }
+
+  const rows = channels.map(({ id, shows }) => {
+    const row = make('div', 'guide-row');
+    row.append(make('div', 'guide-channel', CHANNEL_NAMES[id]));
+    const track = make('div', 'guide-track');
+    if (!shows.length) track.append(make('p', 'guide-empty', 'Press this button on the TV to see what\'s on'));
+    for (let at = 0, i = 0; shows.length && at < hours * 3600; i++) {
+      const show = shows[i % shows.length];
+      const cell = make('button', 'guide-show');
+      cell.type = 'button';
+      cell.style.setProperty('--hours', show.seconds / 3600);
+      const text = make('span', 'guide-text');
+      text.append(make('b', '', show.title), make('i', '', formatLength(show.seconds)));
+      cell.append(text);
+      if (id === nowChannel && show.src === nowPlaying) cell.classList.add('now');
+      if (i >= shows.length) {  // a repeat: clickable, but skipped by Tab and screen readers
+        cell.tabIndex = -1;
+        cell.setAttribute('aria-hidden', 'true');
+      }
+      const describe = () => {
+        document.getElementById('guide-info').textContent = `${show.title} · ${formatLength(show.seconds)}`;
+      };
+      cell.addEventListener('mouseenter', describe);
+      cell.addEventListener('focus', describe);
+      cell.addEventListener('click', () => watchFromGuide(id, show.src));
+      track.append(cell);
+      at += show.seconds;
+    }
+    row.append(track);
+    return row;
+  });
+
+  const grid = document.getElementById('guide-grid');
+  grid.style.setProperty('--total-hours', hours);
+  grid.replaceChildren(ruler, ...rows);
+  document.getElementById('guide-info').textContent = 'Pick a show to watch it from the beginning. Scroll sideways for more.';
+}
+
+const guide = document.getElementById('guide');
+function openGuide() {
+  setRules(false);
+  buildGuide();
+  guide.showModal();
+  document.getElementById('guide-grid').scrollTo(0, 0);
+}
+guide.addEventListener('click', e => { if (e.target === guide) guide.close(); });
+guide.addEventListener('close', focusGame);
+
+function watchFromGuide(channel, src) {
+  guide.close();
+  if (!tvOn) {
+    tvOn = true;
+    document.body.classList.add('tv-on');
+    document.getElementById('power-img').src = 'assets/button-power-on.png';
+  }
+  playVideo(channel, src, src.split('?')[0]);  // drop any ?start=, to play the whole show
+}
 
 function pickRandom(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -1069,7 +1379,8 @@ function doStaticFlash(callback) {
 
 // ─── State ───────────────────────────────────────────────────────
 let tvOn = false;
-let nowPlaying = null;
+let nowPlaying = null;   // playlist entry and channel of the current video
+let nowChannel = null;
 
 function setActiveBtn(btnEl) {
   document.querySelectorAll('.tv-btn').forEach(b => b.classList.remove('active'));
@@ -1093,6 +1404,7 @@ function togglePower() {
       document.getElementById('power-img').src = 'assets/button-power-off.png';
       document.getElementById('yt-frame').src = '';
       setActiveBtn(null);
+      nowPlaying = nowChannel = null;
     });
   }
 }
@@ -1106,17 +1418,23 @@ function switchToGame() {
     document.body.classList.add('game-mode');
     document.getElementById('yt-frame').src = '';
     setActiveBtn(document.getElementById('btn-atari'));
+    nowPlaying = nowChannel = null;
   });
 }
 
 // ─── Switch to TV channel ─────────────────────────────────────────
-function switchToTV(category, btnEl) {
+function switchToTV(category) {
   if (!tvOn) return;
   // Skip the video that's on now, so clicking the same channel again changes it
-  const videos = (isChristmas() ? XMAS_PLAYLISTS : PLAYLISTS)[category];
+  const videos = playlists()[category];
   const others = videos.filter(v => v !== nowPlaying);
-  const videoId = pickRandom(others.length ? others : videos);
-  nowPlaying = videoId;
+  playVideo(category, pickRandom(others.length ? others : videos));
+}
+
+// src is the playlist entry; embedSrc is what to load, if that differs
+function playVideo(category, src, embedSrc = src) {
+  nowPlaying = src;
+  nowChannel = category;
   playTuning();
   doStaticFlash(() => {
     document.body.classList.remove('game-mode');
@@ -1124,8 +1442,8 @@ function switchToTV(category, btnEl) {
     // Reload game iframe to kill its audio
     const gf = document.getElementById('game-frame');
     gf.src = gf.src;
-    document.getElementById('yt-frame').src = ytURL(videoId);
-    setActiveBtn(btnEl);
+    document.getElementById('yt-frame').src = ytURL(embedSrc);
+    setActiveBtn(document.getElementById('btn-' + category));
   });
 }
 </script>
